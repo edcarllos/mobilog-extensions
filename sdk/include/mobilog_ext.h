@@ -136,7 +136,7 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
 #define MLX_FN_UI_TOOL 155   /* [mapa.ferramentas] texto ferramenta, u8 ligada → nada */
 #define MLX_FN_UI_FOCUS 156  /* ponto, f32 zoom (0: mantém) → nada: o mapa vai até lá */
 
-/* Cenário (só ganchos). Ações no formato do Assistente: {"acoes": [...]} (docs/assistente.md). */
+/* Cenário (só ganchos). Ações no formato do Assistente: {"acoes": [...]}. */
 #define MLX_FN_SCENARIO_SUMMARY 160  /* [mapa.ler] nada → texto JSON {"nome", "itens": [{"id", "linha"}], "ajustes"} */
 #define MLX_FN_SCENARIO_DATA_GET 161 /* nada → texto JSON da seção da extensão no cenário ("" sem) */
 #define MLX_FN_SCENARIO_DATA_SET 162 /* texto JSON (até 1 MB; "" apaga) → nada */

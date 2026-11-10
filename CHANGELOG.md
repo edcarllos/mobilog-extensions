@@ -1,5 +1,12 @@
 # Novidades / Changes
 
+## 2026-11 — `icon` das contribuições sai / contributions' `icon` removed
+
+- Manifesto: o `icon` de cada item de `contributes` não é mais lido (o app nunca o usou; o ícone
+  mostrado é o da extensão, `icon` e `iconMono`). Manifestos que o trazem continuam válidos.
+- Manifest: the `icon` of each `contributes` item is no longer read (the app never used it; the icon
+  shown is the extension's, `icon` and `iconMono`). Manifests that carry it stay valid.
+
 ## 2026-11 — ícone de uma cor / one-colour icon
 
 - Manifesto: `iconMono` (opcional, recomendado), o símbolo numa cor só; o app o pinta na cor do tema nas

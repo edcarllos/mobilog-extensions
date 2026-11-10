@@ -15,7 +15,7 @@
 //   "category": "analise", "keywords": ["acidentes", "risco"],
 //   "screenshots": ["store/mapa.png"], "changelog": "CHANGELOG.md", "repository": "https://...",
 //   "permissions": ["mapa.ler", "simulacao.ler", "mapa.desenhar"],
-//   "contributes": [{"kind": "painel", "id": "principal", "title": "Pontos críticos", "icon": "chart"}],
+//   "contributes": [{"kind": "painel", "id": "principal", "title": "Pontos críticos"}],
 //   "limits": {"memoryMB": 64}
 // }
 #include <cstdint>
@@ -62,7 +62,6 @@ struct Contribution {
     ContributionKind kind = ContributionKind::Panel;
     std::string id;     // unique within the extension: [a-z0-9-], 1-32 chars
     std::string title;  // sanitized, <= 40 chars
-    std::string icon;   // an icon name of the app's set, optional
 };
 
 // Store categories (manifest "category"): key, then the label in Portuguese and in English.

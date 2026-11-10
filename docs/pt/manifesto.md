@@ -73,9 +73,9 @@
 | `resolvedor` | um algoritmo de roteirização (aparece em Algoritmos e na Bancada) |
 | `kpi`, `cartao`, `problema`, `analise` | reservados |
 
-Cada item tem `id` (letras minúsculas, números e `-`, até 32), `title` opcional (até 40) e `icon`
-opcional (um ícone do app). Indicadores na barra (`ui.kpis`) e itens de legenda não precisam ser
-declarados.
+Cada item tem `id` (letras minúsculas, números e `-`, até 32) e `title` opcional (até 40). O ícone
+mostrado é o da extensão (`icon` e `iconMono` do manifesto). Indicadores na barra (`ui.kpis`) e itens de
+legenda não precisam ser declarados.
 
 ## Versões
 

@@ -395,10 +395,6 @@ bool parseManifest(std::string_view text, const ManifestOptions& opt, Manifest& 
                 }
                 if (c.contains("title") && c["title"].is_string()) con.title = sanitizeText(c["title"].get<std::string>(), 40);
                 if (con.title.empty()) con.title = m.name;
-                if (c.contains("icon") && c["icon"].is_string()) {
-                    con.icon = c["icon"].get<std::string>();
-                    if (!validLocalId(con.icon)) con.icon.clear();
-                }
                 m.contributes.push_back(std::move(con));
             }
         }
@@ -444,7 +440,6 @@ std::string manifestJson(const Manifest& m) {
     json con = json::array();
     for (const auto& c : m.contributes) {
         json o = {{"kind", contributionKindKey(c.kind)}, {"id", c.id}, {"title", c.title}};
-        if (!c.icon.empty()) o["icon"] = c.icon;
         con.push_back(o);
     }
     j["contributes"] = con;

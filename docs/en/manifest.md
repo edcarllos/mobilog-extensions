@@ -77,9 +77,9 @@ Permission, category and contribution keys are fixed words (in Portuguese).
 | `resolvedor` | solver: a routing algorithm (in Algorithms and the Benchmark) |
 | `kpi`, `cartao`, `problema`, `analise` | reserved |
 
-Each item has an `id` (lowercase letters, digits and `-`, up to 32), an optional `title` (up to 40) and
-an optional `icon` (one of the app's). Indicators on the top bar (`ui.kpis`) and legend items need no
-declaration.
+Each item has an `id` (lowercase letters, digits and `-`, up to 32) and an optional `title` (up to 40).
+The icon shown is the extension's (`icon` and `iconMono` of the manifest). Indicators on the top bar
+(`ui.kpis`) and legend items need no declaration.
 
 ## Versions
 
