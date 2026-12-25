@@ -87,6 +87,9 @@ enum ApiFunction : uint32_t {
     kFnSolverOffer = 201,    // solver task: a solution (the app evaluates it)
     kFnSolverParams = 202,   // solver task: the parameters of this run
     kFnSolverProgress = 203, // solver task: iterations done since the last report
+
+    kFnFieldList = 210,  // the fields of the simulation modules that are on (the rain, the wind...)
+    kFnFieldRead = 211,  // one of them, whole
 };
 
 constexpr size_t kMaxEchoBytes = 16u << 20;
@@ -155,6 +158,8 @@ inline constexpr ApiFunctionInfo kApiFunctions[] = {
     {kFnSolverOffer, "solver.offer", 0, kInSolver},
     {kFnSolverParams, "solver.params", 0, kInSolver},
     {kFnSolverProgress, "solver.progress", 0, kInSolver},
+    {kFnFieldList, "field.list", kPermFieldsRead, kInHooks | kInTasks},
+    {kFnFieldRead, "field.read", kPermFieldsRead, kInHooks | kInTasks},
 };
 const ApiFunctionInfo* apiFunction(uint32_t fn);
 const ApiFunctionInfo* apiFunction(std::string_view name);

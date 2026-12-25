@@ -76,6 +76,35 @@ if (a.ok()) { float custo = a.in.f32(); }
 `mobilog_has("route.matrix", 12)` diz se o app tem uma função. Versões novas acrescentam funções; os
 números nunca mudam.
 
+## Campos: o que os módulos calculam
+
+Os módulos da simulação escrevem **campos**: grades com um número por célula sobre a área. O clima escreve
+`chuva` (mm/h), `vento_u` e `vento_v` (m/s, para leste e para norte). Com a permissão `campos.ler`:
+
+- `field.list` diz quais existem agora, a unidade, o tempo simulado a partir do qual os valores valem e a
+  versão deles. É barata: olhe a versão (`mlx_field_version`) e leia o campo só quando ela for outra. Os do
+  clima mudam a cada minuto simulado, e na hora quando o usuário edita o cenário, também com a simulação pausada.
+- `field.read` traz um campo inteiro. Numa área grande são alguns megabytes: não leia a cada quadro.
+
+```c
+static uint64_t lida;                                   /* a versão do que já foi lido */
+mlx_field chuva;
+if (mlx_field_version("chuva") != lida && mlx_field_read("chuva", &chuva) == 0) {
+    lida = chuva.version;
+    float ali = mlx_field_at(&chuva, -39.28, -14.79);   /* mistura as quatro células em volta */
+    float primeira = chuva.values[0];                   /* a célula do canto sudoeste */
+}
+```
+
+```cpp
+if (mlx::Field chuva("chuva"); chuva.ok()) { float ali = chuva.at(-39.28, -14.79); }
+```
+
+Os valores ficam no buffer de `mlx_call_big`: valem até a próxima chamada que o use. Uma tarefa lê os campos
+de quando ela começou. Um campo de módulo desligado responde `MLX_ERR_NOT_FOUND`; um ainda sem valores,
+`MLX_ERR_UNAVAILABLE`. O exemplo completo é o
+[Onde chove](../../extensions/mobilog.exemplo.chuva).
+
 ## Memória e limites
 
 - Memória: a de `limits.memoryMB` (64 MB se omitido, até 512 MB), reservada sob demanda.

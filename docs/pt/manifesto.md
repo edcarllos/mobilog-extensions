@@ -23,6 +23,7 @@
   "help@en": "help.en.md",
   "changelog": "CHANGELOG.md",
   "screenshots": ["store/mapa.jpg"],
+  "modules": ["trafego"],
   "permissions": ["mapa.ler", "simulacao.ler", "mapa.desenhar"],
   "limits": {"memoryMB": 64},
   "contributes": [
@@ -56,11 +57,36 @@
 | `help`, `help@<idioma>` | loja | o manual em Markdown (`help.md`, `help.en.md`) |
 | `changelog` | loja | `CHANGELOG.md`, com uma seção `## <versão>` para a versão atual |
 | `screenshots` | não | até 4 imagens `.png`/`.jpg` do pacote (≤ 300 KB cada; sugerido 1280×720) |
+| `modules` | não | os módulos da simulação de que ela precisa ligados (abaixo). Sem o campo: `["trafego"]` |
 | `permissions` | não | veja [permissoes.md](permissoes.md) |
 | `limits.memoryMB` | não | de 1 a 512 (padrão 64) |
 | `contributes` | não | o que ela põe na interface (abaixo) |
 
 "loja": obrigatório para entrar na loja (o `mobilog_ext check` confere); o app aceita sem.
+
+## `modules`
+
+O cenário escolhe o que é simulado (Área → O que é simulado). A extensão diz de que módulos precisa:
+
+| Módulo | O que é |
+|---|---|
+| `trafego` | o trânsito: os veículos nas ruas |
+| `clima` | a chuva e o vento |
+
+- Ela roda enquanto **todos** estão ligados. Se um está desligado, continua instalada e ligada, mas espera
+  sem carregar nada, e o app diz por quê. Quando o módulo volta, ela liga de novo (`mlx_init`), com os
+  dados guardados.
+- Sem o campo vale `["trafego"]`, como nas versões do Mobilog em que tudo era trânsito.
+- `[]`: roda sempre, também sem o trânsito.
+- Até 8 ids, com letras minúsculas, números, `-` e `_`. Um que o app não conhece também a faz esperar.
+
+Sem o trânsito, as funções do mapa e das rotas respondem com a malha da área, `sim.info` dá a hora com zero
+veículos, e as de velocidades, passagens, veículos, ensaios e mudanças no cenário respondem
+`MLX_ERR_UNAVAILABLE`. O que os módulos calculam sobre a área se lê com `field.list` e `field.read`
+([conceitos.md](conceitos.md)).
+
+O campo é lido desde a primeira versão do Mobilog com `field.read`. As anteriores o ignoram e ligam a
+extensão só com o trânsito: declare `minAppVersion` se ela depende dele.
 
 ## `contributes`
 

@@ -81,7 +81,7 @@ std::string groupEn(std::string g) {
         {"A própria extensão", "The extension itself"}, {"Desenho no mapa", "Drawing on the map"},
         {"Veículos gerenciados", "Managed vehicles"}, {"Tarefas em segundo plano", "Background tasks"},
         {"Resolvedores VRP", "VRP solvers"}, {"Simulação", "Simulation"}, {"Cenário", "Scenario"}, {"Ensaios", "Experiments"},
-        {"Rotas", "Routes"}, {"Mapa", "Map"}, {"só ganchos", "hooks only"}, {"até 2 ao mesmo tempo", "up to 2 at a time"},
+        {"Rotas", "Routes"}, {"Mapa", "Map"}, {"Campos", "Fields"}, {"só ganchos", "hooks only"}, {"até 2 ao mesmo tempo", "up to 2 at a time"},
         {"até 500", "up to 500"}, {"manifesto", "manifest"}};
     for (const auto& [pt, en] : kWords)
         if (const size_t at = g.find(pt); at != std::string::npos) g.replace(at, std::string(pt).size(), en);

@@ -71,3 +71,6 @@ Cada função é chamada com `mobilog_call(número, pedido, tamanho, resposta, c
 | `solver.offer` `MLX_FN_SOLVER_OFFER` | 201 | nenhuma | resolvedores | rotas: lista de (lista de u32 locais 1..m-1) → f64 custo (do app), u8 viável, u8 melhorou |
 | `solver.params` `MLX_FN_SOLVER_PARAMS` | 202 | nenhuma | resolvedores | nada → u64 semente, f64 tempo limite s, f64 decorrido s, lista: texto chave, f32. Chaves do app na lista: "_copy" e "_copies" (esta cópia, de quantas: com MLX_VRP_PARALLEL), "_sliced" (1: o app pede fatias, ver MLX_TASK_SOLVE_STEP) |
 | `solver.progress` `MLX_FN_SOLVER_PROGRESS` | 203 | nenhuma | resolvedores | u64 iterações desde o último aviso → nada (a Bancada mostra iterações/s) |
+| **Campos (campos.ler)** | | | | |
+| `field.list` `MLX_FN_FIELD_LIST` | 210 | `campos.ler` | ganchos, tarefas | nada → lista: texto id, texto unidade, f64 tempo simulado s (-1: ainda sem valores), u64 versão (0: ainda sem valores) |
+| `field.read` `MLX_FN_FIELD_READ` | 211 | `campos.ler` | ganchos, tarefas | texto id → f64 tempo simulado s, u64 versão, lista de f64 longitude do centro das colunas (de oeste para leste), lista de f64 latitude do centro das linhas (de sul para norte), lista de colunas×linhas f32 (linha por linha). MLX_ERR_NOT_FOUND: nenhum módulo ligado escreve esse campo; MLX_ERR_UNAVAILABLE: ainda sem valores |

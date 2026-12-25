@@ -39,6 +39,7 @@ struct CatalogEntry {
     int screenshots = 0;
     std::vector<std::string> keywords;
     std::map<std::string, std::string> names, summaries, descriptions;  // by language
+    std::vector<std::string> modules{"trafego"};  // the simulation modules it needs on (Manifest::modules)
 };
 constexpr size_t kMaxCatalogIcon = 32 * 1024;  // bytes of SVG
 

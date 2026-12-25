@@ -3,7 +3,8 @@
 // contributes (panels, charts on screen; the network and the scenario once; a tap), then
 // mlx_shutdown. There is no map or simulation here: those functions answer "unavailable", as the
 // app does before an area is open, and the extension must cope. Calls to a function whose
-// permission the manifest does not ask for are errors (the app would refuse them too).
+// permission the manifest does not ask for are errors (the app would refuse them too). An extension that
+// works on the weather ("modules": ["clima"]) gets sample fields: a shower where the tap is.
 //
 // A script (--script roteiro.json) replaces the default run:
 //   [{"frames": 30}, {"tap": [-39.27, -14.78]}, {"tool": "medir", "action": "tap", "at": [-39.27, -14.78]},
@@ -52,6 +53,7 @@ constexpr uint32_t kStackBytes = 256u << 10;
 constexpr double kHookBudgetMs = 2000;  // a hook that runs longer is stopped (the app: "travou")
 constexpr uint32_t kMaxLogBytes = 4096, kMaxKeyBytes = 256, kMaxValueBytes = 16u << 20, kMaxRequestBytes = 64u << 20;
 constexpr int kWasiOk = 0, kWasiBadf = 8, kWasiSpipe = 70;
+constexpr double kTapLon = -39.2780, kTapLat = -14.7862;  // where the default run taps the map
 
 double nowMs() {
     using namespace std::chrono;
@@ -75,6 +77,7 @@ struct Host {
     Bytes lastAnswer;
     std::string trap;
     double callStart = 0;
+    int frames = 0;  // so far
 
     std::vector<std::string> solvers;  // declared (solver.declare) during the hooks
     // Solver mode: one run of a solver on an instance (solver.params, solver.offer, solver.progress).
@@ -187,11 +190,44 @@ struct Host {
             return 0;
         default: break;
         }
+        if (fn == kFnFieldList || fn == kFnFieldRead) return field(fn, in, out);
         // Drawing and the interface: taken (nothing to show here). The map, the simulation, the
         // scenario, vehicles, tasks: not without an area.
         if (name.rfind("ui.", 0) == 0 || name.rfind("draw.", 0) == 0) return 0;
         ++stats.unavailable[name];
         return kErrUnavailable;
+    }
+
+    // The weather's fields, new ones every simulated minute (30 frames here): a shower that grows and fades.
+    int32_t field(uint32_t fn, const std::string& in, Bytes& out) {
+        static constexpr std::pair<const char*, const char*> kFields[] = {{"chuva", "mm/h"}, {"vento_u", "m/s"}, {"vento_v", "m/s"}};
+        static constexpr uint32_t kCols = 24, kRows = 16;
+        static constexpr double kStep = 0.005;  // degrees
+        const bool weather = std::find(manifest.modules.begin(), manifest.modules.end(), "clima") != manifest.modules.end();
+        const int minute = frames / 30;
+        WireWriter w;
+        if (fn == kFnFieldList) {
+            w.u32(weather ? uint32_t(std::size(kFields)) : 0);
+            if (weather)
+                for (const auto& [id, unit] : kFields) w.str(id).str(unit).f64(minute * 60.0).u64(uint64_t(minute) + 1);
+        } else {
+            WireReader r(reinterpret_cast<const uint8_t*>(in.data()), in.size());
+            const std::string id = r.str();
+            if (!r.done()) return kErrInvalid;
+            if (!weather || std::none_of(std::begin(kFields), std::end(kFields), [&](const auto& f) { return id == f.first; })) return kErrNotFound;
+            w.f64(minute * 60.0).u64(uint64_t(minute) + 1).u32(kCols);
+            for (uint32_t c = 0; c < kCols; ++c) w.f64(kTapLon + (c - kCols / 2.0) * kStep);
+            w.u32(kRows);
+            for (uint32_t c = 0; c < kRows; ++c) w.f64(kTapLat + (c - kRows / 2.0) * kStep);
+            w.u32(kCols * kRows);
+            const float peak = float(20 * (1 + std::sin(minute * 0.5)));
+            for (uint32_t i = 0; i < kCols * kRows; ++i) {
+                const double x = i % kCols - kCols / 2.0, y = i / kCols - kRows / 2.0;
+                w.f32(id == "chuva" ? peak * float(std::exp(-(x * x + y * y) / 18)) : 3.0f);
+            }
+        }
+        out = w.take();
+        return 0;
     }
 
     double import(int fn, const double* a) {
@@ -559,7 +595,7 @@ int cmdTest(const Args& a) {
         }
         for (const auto& p : panels) good = good && h.event(kEvPanel, strBlock(p));
         for (const auto& ch : charts) good = good && h.event(kEvChart, strBlock(ch));
-        (void)i;
+        h.frames = i + 1;
         return good;
     };
     if (ok && script.empty()) {
@@ -570,12 +606,12 @@ int cmdTest(const Args& a) {
             ok = frame(i);
             if (ok && i == a.frames / 2) {
                 WireWriter tap;
-                tap.lonLat(-39.2780, -14.7862);
+                tap.lonLat(kTapLon, kTapLat);
                 int32_t taken = 0;
                 ok = h.event(kEvTap, tap.bytes(), &taken);
                 for (const auto& t : tools) {
                     WireWriter w;
-                    w.str(t).u8(kToolTap).lonLat(-39.2780, -14.7862);
+                    w.str(t).u8(kToolTap).lonLat(kTapLon, kTapLat);
                     ok = ok && h.event(kEvTool, w.bytes());
                 }
             }

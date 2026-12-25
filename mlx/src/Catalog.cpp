@@ -68,6 +68,7 @@ bool entryOf(const Bytes& mlx, bool example, CatalogEntry& e, std::string& probl
     e.names = m.names;
     e.summaries = m.summaries;
     e.descriptions = m.descriptions;
+    e.modules = m.modules;
     e.screenshots = int(m.screenshots.size());
     Bytes icon;
     std::string err;
@@ -100,6 +101,7 @@ json entryJson(const CatalogEntry& e) {
     if (e.apiVersion != 1) o["apiVersion"] = e.apiVersion;
     if (e.screenshots) o["screenshots"] = e.screenshots;
     if (!e.keywords.empty()) o["keywords"] = e.keywords;
+    if (e.modules != Manifest().modules) o["modules"] = e.modules;  // most only need the traffic: left out
     for (const auto& [lang, v] : e.names) o["name@" + lang] = v;
     for (const auto& [lang, v] : e.summaries) o["summary@" + lang] = v;
     for (const auto& [lang, v] : e.descriptions) o["description@" + lang] = v;
@@ -257,6 +259,11 @@ bool parseCatalog(std::string_view text, Catalog& out, std::string* error) {
             for (const json& k : x["permissions"])
                 if (k.is_string())
                     if (const PermissionInfo* p = permissionByKey(k.get<std::string>())) e.permissions |= p->bit;
+        if (x.contains("modules") && x["modules"].is_array()) {
+            e.modules.clear();
+            for (const json& k : x["modules"])
+                if (k.is_string() && validModuleKey(k.get<std::string>()) && e.modules.size() < kMaxModules) e.modules.push_back(k.get<std::string>());
+        }
         SemVer v;
         const bool plainFile = plainFileName(e.file);
         if (!validExtensionId(e.id) || !parseSemVer(e.version, v) || !plainFile || e.sha512.size() != 128 || e.size == 0 ||

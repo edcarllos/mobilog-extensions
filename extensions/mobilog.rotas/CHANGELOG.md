@@ -1,5 +1,10 @@
 # Novidades / Changes
 
+## 2.0.3
+
+- O manifesto diz que ela trabalha com o trânsito (`modules`); o módulo não muda.
+- The manifest says that it works on the traffic (`modules`); the module is the same.
+
 ## 2.0.2
 
 - Ícone de uma cor (`iconMono`): nas abas, na barra do celular e nos cabeçalhos o app o pinta na cor do

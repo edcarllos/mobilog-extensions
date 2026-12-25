@@ -180,6 +180,17 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
                                      MLX_VRP_PARALLEL), "_sliced" (1: o app pede fatias, ver MLX_TASK_SOLVE_STEP) */
 #define MLX_FN_SOLVER_PROGRESS 203 /* [R] u64 iterações desde o último aviso → nada (a Bancada mostra iterações/s) */
 
+/* Campos (campos.ler): grades com um número por célula sobre a área, que os módulos da simulação ligados
+ * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte). Cada campo vale
+ * a partir do seu tempo simulado até o próximo; nas tarefas, são os de quando a tarefa começou. A versão é outra
+ * sempre que os valores mudam, também quando o cenário é editado e o tempo é o mesmo. */
+#define MLX_FN_FIELD_LIST 210 /* [G T] nada → lista: texto id, texto unidade, f64 tempo simulado s (-1: ainda sem valores),
+                                 u64 versão (0: ainda sem valores) */
+#define MLX_FN_FIELD_READ 211 /* [G T] texto id → f64 tempo simulado s, u64 versão, lista de f64 longitude do centro das colunas (de
+                                 oeste para leste), lista de f64 latitude do centro das linhas (de sul para norte),
+                                 lista de colunas×linhas f32 (linha por linha). MLX_ERR_NOT_FOUND: nenhum módulo
+                                 ligado escreve esse campo; MLX_ERR_UNAVAILABLE: ainda sem valores */
+
 #define MLX_VRP_CAPACITY 1
 #define MLX_VRP_TIME_WINDOWS 2
 #define MLX_VRP_PICKUP_DELIVERY 4
@@ -607,6 +618,89 @@ static inline int32_t mlx_call_big(int32_t fn, const mlx_writer* request, const 
     }
     *answer = mlx_big_;
     return n;
+}
+
+/* ---- Campos (campos.ler) --------------------------------------------------------------------------
+ * Um campo inteiro ("chuva"), lido com mlx_field_read (0, ou um erro). Vale até a próxima mlx_call_big:
+ * para guardá-lo, copie os valores. */
+typedef struct mlx_field {
+    double time;         /* tempo simulado a partir do qual ele vale, s */
+    uint64_t version;    /* outra quando os valores mudam (mlx_field_version) */
+    uint32_t cols, rows; /* colunas de oeste para leste, linhas de sul para norte */
+    const float* values; /* linha por linha: values[linha * cols + coluna], no centro de cada célula */
+    const uint8_t *lons_, *lats_;
+} mlx_field;
+static inline int32_t mlx_field_read(const char* id, mlx_field* f) {
+    uint8_t request[64];
+    mlx_writer w;
+    mlx_reader r;
+    const uint8_t* a = 0;
+    mlx_w_init(&w, request, sizeof request);
+    mlx_w_str(&w, id);
+    if (w.failed) return MLX_ERR_INVALID;
+    const int32_t n = mlx_call_big(MLX_FN_FIELD_READ, &w, &a);
+    if (n < 0) return n;
+    mlx_r_init(&r, a, (size_t)n);
+    f->time = mlx_r_f64(&r);
+    f->version = mlx_r_u64(&r);
+    f->cols = mlx_r_u32(&r);
+    f->lons_ = (const uint8_t*)mlx_r_skip(&r, (size_t)f->cols * 8);
+    f->rows = mlx_r_u32(&r);
+    f->lats_ = (const uint8_t*)mlx_r_skip(&r, (size_t)f->rows * 8);
+    const uint32_t count = mlx_r_u32(&r);
+    f->values = (const float*)mlx_r_skip(&r, (size_t)count * 4);
+    return r.failed || f->cols < 2 || f->rows < 2 || count != f->cols * f->rows ? MLX_ERR_INVALID : 0;
+}
+/* A versão de um campo agora, sem o ler: 0 se nenhum módulo ligado o escreve, ou ainda sem valores. É barata:
+ * pergunte a cada quadro, e leia o campo quando ela for outra. */
+static inline uint64_t mlx_field_version(const char* id) {
+    uint8_t answer[2048];
+    mlx_reader r;
+    const int32_t n = mlx_call(MLX_FN_FIELD_LIST, 0, answer, sizeof answer);
+    mlx_r_init(&r, answer, n < 0 ? 0 : n > (int32_t)sizeof answer ? sizeof answer : (size_t)n);
+    for (uint32_t i = 0, count = mlx_r_u32(&r); i < count && !r.failed; ++i) {
+        uint32_t length, unitLength;
+        const char* name = mlx_r_str(&r, &length);
+        mlx_r_str(&r, &unitLength);
+        mlx_r_f64(&r);
+        const uint64_t version = mlx_r_u64(&r);
+        if (!r.failed && mlx_str_is(name, length, id)) return version;
+    }
+    return 0;
+}
+/* O centro de uma coluna e o de uma linha. */
+static inline double mlx_field_lon(const mlx_field* f, uint32_t col) {
+    double v;
+    __builtin_memcpy(&v, f->lons_ + (size_t)col * 8, 8);
+    return v;
+}
+static inline double mlx_field_lat(const mlx_field* f, uint32_t row) {
+    double v;
+    __builtin_memcpy(&v, f->lats_ + (size_t)row * 8, 8);
+    return v;
+}
+/* O valor num ponto, misturando as quatro células em volta, como o app faz (0 fora da grade). */
+static inline float mlx_field_at(const mlx_field* f, double lon, double lat) {
+    const double west = mlx_field_lon(f, 0), dx = mlx_field_lon(f, 1) - west;
+    double x = (lon - west) / dx; /* 0 = centro da primeira coluna */
+    uint32_t lo = 0, hi = f->rows - 1;
+    while (hi - lo > 1) {
+        const uint32_t mid = (lo + hi) / 2;
+        if (mlx_field_lat(f, mid) <= lat) lo = mid;
+        else hi = mid;
+    }
+    const double south = mlx_field_lat(f, lo);
+    double y = lo + (lat - south) / (mlx_field_lat(f, lo + 1) - south);
+    if (!(x >= -0.5 && y >= -0.5 && x <= f->cols - 0.5 && y <= f->rows - 0.5)) return 0;
+    x = x < 0 ? 0 : x > f->cols - 1 ? f->cols - 1 : x;
+    y = y < 0 ? 0 : y > f->rows - 1 ? f->rows - 1 : y;
+    uint32_t col = (uint32_t)x, row = (uint32_t)y;
+    if (col > f->cols - 2) col = f->cols - 2;
+    if (row > f->rows - 2) row = f->rows - 2;
+    const float e = (float)(x - col), n = (float)(y - row);
+    const float* s = f->values + (size_t)row * f->cols + col;
+    const float a = s[0] + (s[1] - s[0]) * e, b = s[f->cols] + (s[f->cols + 1] - s[f->cols]) * e;
+    return a + (b - a) * n;
 }
 #endif
 

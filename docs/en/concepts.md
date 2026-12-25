@@ -75,6 +75,37 @@ if (a.ok()) { float cost = a.in.f32(); }
 `mobilog_has("route.matrix", 12)` tells whether the app has a function. New versions add functions;
 numbers never change.
 
+## Fields: what the modules compute
+
+The simulation modules write **fields**: grids with one number per cell over the area. The weather writes
+`chuva` (the rain, mm/h), `vento_u` and `vento_v` (the wind, m/s, eastwards and northwards). With the
+`campos.ler` permission:
+
+- `field.list` says which ones exist now, their unit, the simulated time from which the values hold and their
+  version. It is cheap: look at the version (`mlx_field_version`) and read the field only when it is another
+  one. The weather's change every simulated minute, and at once when the user edits the scenario, also with the
+  simulation paused.
+- `field.read` brings a whole field. Over a large area it is a few megabytes: don't read it every frame.
+
+```c
+static uint64_t seen;                                   /* the version of what was read */
+mlx_field rain;
+if (mlx_field_version("chuva") != seen && mlx_field_read("chuva", &rain) == 0) {
+    seen = rain.version;
+    float there = mlx_field_at(&rain, -39.28, -14.79);  /* blends the four cells around it */
+    float first = rain.values[0];                       /* the cell in the south-west corner */
+}
+```
+
+```cpp
+if (mlx::Field rain("chuva"); rain.ok()) { float there = rain.at(-39.28, -14.79); }
+```
+
+The values live in the buffer of `mlx_call_big`: they last until the next call that uses it. A task reads the
+fields as they were when it started. A field of a module that is off answers `MLX_ERR_NOT_FOUND`; one without
+values yet, `MLX_ERR_UNAVAILABLE`. The complete example is
+[Where it rains](../../extensions/mobilog.exemplo.chuva).
+
 ## Memory and limits
 
 - Memory: `limits.memoryMB` (64 MB if left out, up to 512 MB), reserved on demand.

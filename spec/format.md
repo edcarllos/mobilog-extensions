@@ -52,12 +52,14 @@ Key files (text): `mobilog-ext-key-v1 <base64 public key> [name]` and
                  "example": false,
                  "summary", "category", "keywords", "license", "homepage", "repository",
                  "minAppVersion", "apiVersion", "updated", "icon": "<SVG text>", "iconMono": "<SVG text>", "screenshots": 2,
+                 "modules": ["clima"],
                  "name@<lang>", "summary@<lang>", "description@<lang>"}]}
 ```
 
 `file` is a plain name: packages sit next to the index (`<index url's folder>/<file>`). A client
 downloads a package and installs it only when its size and SHA-512 match the entry. Readers skip
-entries they cannot use and ignore fields they do not know.
+entries they cannot use and ignore fields they do not know. `modules` (the simulation modules it needs) is
+there only when it is not `["trafego"]`.
 
 ## Store index signature (`catalog.json.sig`)
 

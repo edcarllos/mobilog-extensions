@@ -187,6 +187,17 @@ inline bool simInfo(SimInfo& s) {
     return a.in.ok();
 }
 
+// Um campo da simulação ("chuva"), inteiro. Vale até a próxima chamada: para guardá-lo, copie os valores.
+// mlx_field_version("chuva") diz, sem o ler, se ele mudou.
+struct Field : mlx_field {
+    explicit Field(const char* id) : mlx_field{}, status(mlx_field_read(id, this)) {}
+    int32_t status;  // 0, ou um MLX_ERR_*
+    bool ok() const { return status == 0; }
+    float at(double lon, double lat) const { return mlx_field_at(this, lon, lat); }
+    double lon(uint32_t col) const { return mlx_field_lon(this, col); }
+    double lat(uint32_t row) const { return mlx_field_lat(this, row); }
+};
+
 inline void focus(double lon, double lat, float zoom = 0) { call(MLX_FN_UI_FOCUS, Writer().point(lon, lat).f32(zoom)); }
 inline void setTool(Str tool, bool on) { call(MLX_FN_UI_TOOL, Writer().str(tool).u8(on ? 1 : 0)); }
 

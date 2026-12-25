@@ -13,8 +13,10 @@
 #include <nanosvg.h>
 #include <nanosvgrast.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <functional>
+#include <iterator>
 
 namespace mlxtool {
 
@@ -83,6 +85,12 @@ void storeRules(const Manifest& m, const std::function<bool(const std::string&, 
     if (m.names.find("en") == m.names.end()) f.warn(tr("name@en: recomendado (o app também é usado em inglês)", "name@en: recommended"));
     if (m.summaries.find("en") == m.summaries.end()) f.warn(tr("summary@en: recomendado", "summary@en: recommended"));
     if (m.helps.find("en") == m.helps.end()) f.warn(tr("help@en: recomendada", "help@en: recommended"));
+    for (const std::string& id : m.modules)
+        if (std::find(std::begin(kKnownModules), std::end(kKnownModules), id) == std::end(kKnownModules))
+            f.warn("modules: '" + id + tr("' não é um módulo conhecido: a extensão vai ficar esperando por ele", "' is not a known module: the extension will wait for it"));
+    if (m.minAppVersion.empty() && ((m.permissions & kPermFieldsRead) || m.modules != Manifest().modules))
+        f.warn(tr("minAppVersion: recomendado (versões do Mobilog sem \"modules\" e \"campos.ler\" ignoram um e recusam o outro)",
+                  "minAppVersion: recommended (Mobilog versions without \"modules\" and \"campos.ler\" ignore the one and refuse the other)"));
     Bytes data;
     if (m.icon.empty()) f.error(tr("icon: obrigatório na loja (icon.svg)", "icon: required by the store (icon.svg)"));
     else if (read(m.icon, data)) checkIcon(m.icon, data, f);

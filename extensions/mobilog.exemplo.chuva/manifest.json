@@ -1,0 +1,31 @@
+{
+  "id": "mobilog.exemplo.chuva",
+  "name": "Onde chove",
+  "name@en": "Where it rains",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Mobilog (exemplo do SDK)",
+  "license": "MIT",
+  "summary": "Quanto chove agora, onde chove mais e quanto chove num ponto.",
+  "summary@en": "How much it rains now, where it rains most and at a point.",
+  "description": "Lê a chuva e o vento que o clima do cenário simula: marca no mapa onde chove mais, mostra a média e a parte da área com chuva, acompanha um ponto escolhido e desenha tudo ao longo do tempo. Funciona também sem o trânsito.",
+  "description@en": "Reads the rain and the wind that the scenario's weather simulates: marks where it rains most on the map, shows the mean and how much of the area is wet, follows a point you choose and charts it over time. It also works without the traffic.",
+  "category": "analise",
+  "keywords": ["chuva", "clima", "vento", "tempo"],
+  "repository": "https://github.com/edcarllos/mobilog-extensions/tree/main/extensions/mobilog.exemplo.chuva",
+  "entry": "extension.wasm",
+  "help": "help.md",
+  "help@en": "help.en.md",
+  "icon": "icon.svg",
+  "iconMono": "icon-mono.svg",
+  "changelog": "CHANGELOG.md",
+  "modules": ["clima"],
+  "permissions": ["campos.ler", "mapa.desenhar", "mapa.ferramentas"],
+  "limits": {"memoryMB": 16},
+  "contributes": [
+    {"kind": "painel", "id": "chuva", "title": "Onde chove"},
+    {"kind": "camada", "id": "chuva", "title": "Onde chove"},
+    {"kind": "ferramenta", "id": "ponto", "title": "Medir a chuva num ponto"},
+    {"kind": "grafico", "id": "chuva", "title": "Chuva na área"}
+  ]
+}

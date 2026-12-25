@@ -1,5 +1,26 @@
 # Novidades / Changes
 
+## 2026-12 — módulos da simulação e campos / simulation modules and fields
+
+- Manifesto: `modules`, os módulos da simulação de que a extensão precisa ligados (`trafego`, `clima`). Sem o
+  campo vale `["trafego"]`, e os pacotes já publicados continuam iguais. Com um deles desligado no cenário, a
+  extensão espera e o app diz por quê. O índice da loja o leva quando não é só o trânsito.
+- API: `field.list` e `field.read`, com a permissão nova `campos.ler`, leem as grades que os módulos calculam
+  (a chuva, o vento). No SDK, `mlx_field_version`, `mlx_field_read` e `mlx_field_at` (C) e `mlx::Field` (C++).
+  Nada que já existia mudou de número ou de formato.
+- `mobilog_ext`: o `check` avisa de módulos que não conhece e recomenda `minAppVersion` a quem usa o que é
+  novo; o `test` responde com campos de exemplo a quem declara `clima`.
+- Extensão nova: Onde chove (`mobilog.exemplo.chuva`).
+- Manifest: `modules`, the simulation modules the extension needs on (`trafego`, `clima`). Without the field it
+  is `["trafego"]`, and the packages already published stay the same. While one of them is off in the scenario,
+  the extension waits and the app says why. The store's index carries it when it isn't just the traffic.
+- API: `field.list` and `field.read`, with the new permission `campos.ler`, read the grids the modules compute
+  (the rain, the wind). In the SDK, `mlx_field_version`, `mlx_field_read` and `mlx_field_at` (C) and
+  `mlx::Field` (C++). Nothing that already existed changed its number or format.
+- `mobilog_ext`: `check` warns about modules it doesn't know and recommends `minAppVersion` to whoever uses what
+  is new; `test` answers with sample fields to whoever declares `clima`.
+- New extension: Where it rains (`mobilog.exemplo.chuva`).
+
 ## 2026-11 — `icon` das contribuições sai / contributions' `icon` removed
 
 - Manifesto: o `icon` de cada item de `contributes` não é mais lido (o app nunca o usou; o ícone

@@ -65,12 +65,14 @@ Arquivos de chave (texto):
                  "example": false,
                  "summary", "category", "keywords", "license", "homepage", "repository",
                  "minAppVersion", "apiVersion", "updated", "icon": "<texto SVG>", "iconMono": "<texto SVG>", "screenshots": 2,
+                 "modules": ["clima"],
                  "name@<idioma>", "summary@<idioma>", "description@<idioma>"}]}
 ```
 
 `file` é um nome simples: os pacotes ficam ao lado do índice (`<pasta da URL do índice>/<file>`). O
 cliente instala um pacote baixado só quando o tamanho e o SHA-512 conferem com a entrada. Quem lê o
-catálogo pula as entradas que não pode usar e ignora os campos que não conhece.
+catálogo pula as entradas que não pode usar e ignora os campos que não conhece. `modules` (os módulos da
+simulação de que ela precisa) só vem quando não é `["trafego"]`.
 
 ## Assinatura do índice da loja (`catalog.json.sig`)
 

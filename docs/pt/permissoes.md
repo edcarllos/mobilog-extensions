@@ -8,6 +8,7 @@ instalar.
 |---|---|---|
 | `mapa.ler` | malha, nomes, lugares, zonas, bairros, área, rotas e matrizes de tempo, resumo do cenário | |
 | `simulacao.ler` | estatísticas, velocidades, tempos e passagens por trecho, posições dos veículos | |
+| `campos.ler` | os campos que os módulos da simulação calculam sobre a área: a chuva, o vento | |
 | `mapa.desenhar` | as próprias camadas: linhas, marcadores, áreas, cores nas vias | |
 | `mapa.ferramentas` | ligar a própria ferramenta de mapa | |
 | `cenario.propor` | propor mudanças no cenário, que o usuário vê no Assistente e aplica, ou não | |

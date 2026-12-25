@@ -15,6 +15,7 @@
 //   "category": "analise", "keywords": ["acidentes", "risco"],
 //   "screenshots": ["store/mapa.png"], "changelog": "CHANGELOG.md", "repository": "https://...",
 //   "permissions": ["mapa.ler", "simulacao.ler", "mapa.desenhar"],
+//   "modules": ["trafego"],                     the simulation modules it needs on (absent: the traffic)
 //   "contributes": [{"kind": "painel", "id": "principal", "title": "Pontos críticos"}],
 //   "limits": {"memoryMB": 64}
 // }
@@ -42,6 +43,7 @@ enum Permission : uint32_t {
     kPermSimExperiment = 1u << 7,
     kPermFilesExport = 1u << 8,
     kPermFilesImport = 1u << 9,
+    kPermFieldsRead = 1u << 10,
 };
 struct PermissionInfo {
     Permission bit;
@@ -75,6 +77,12 @@ const CategoryInfo* categoryByKey(std::string_view key);
 
 constexpr size_t kMaxScreenshots = 4;
 constexpr size_t kMaxKeywords = 8;
+constexpr size_t kMaxModules = 8;
+
+// The simulation modules of the Mobilog as of this version, for those who write a manifest ("trafego" is the
+// road traffic). An app may have fewer, and a later one more: any well-formed id is accepted.
+constexpr const char* kKnownModules[] = {"trafego", "clima"};
+bool validModuleKey(std::string_view id);  // [a-z0-9_-], 1-40 chars
 
 struct SemVer {
     int major = 0, minor = 0, patch = 0;
@@ -103,6 +111,8 @@ struct Manifest {
     uint32_t permissions = 0;
     std::vector<Contribution> contributes;
     uint32_t memoryMB = kDefaultMemoryMB;
+    // The simulation modules it works on: it runs while all of them are on, and waits otherwise. Empty: always.
+    std::vector<std::string> modules{"trafego"};
 
     bool native() const { return entry == "nativa"; }
     // The text in `lang` ("en"), or the default one: name, summary, description, help file.

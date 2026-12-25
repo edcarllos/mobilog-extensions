@@ -8,6 +8,7 @@ more reason not to install.
 |---|---|---|
 | `mapa.ler` (read the map) | network, names, places, zones, neighbourhoods, area, routes and travel-time matrices, scenario summary | |
 | `simulacao.ler` (read the simulation) | statistics, speeds, times and passages per edge, vehicle positions | |
+| `campos.ler` (read the fields) | the fields the simulation modules compute over the area: the rain, the wind | |
 | `mapa.desenhar` (draw on the map) | its own layers: lines, markers, areas, colors on roads | |
 | `mapa.ferramentas` (map tools) | turning its own map tool on | |
 | `cenario.propor` (propose changes) | proposing scenario changes the user sees in the Assistant and applies, or not | |

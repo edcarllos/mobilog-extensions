@@ -44,6 +44,7 @@ O que está na loja é sempre o build do código revisado: ninguém envia binár
 |---|---|
 | [Rotas e entregas](extensions/mobilog.rotas) | os algoritmos de roteirização do Mobilog (CW, ALNS, HGS...) |
 | [Pontos críticos](extensions/mobilog.exemplo.pontos-criticos) | onde o trânsito está mais lento agora |
+| [Onde chove](extensions/mobilog.exemplo.chuva) | onde chove mais agora, a média e a chuva num ponto; funciona sem o trânsito |
 | [Localização de bases](extensions/mobilog.exemplo.bases) | onde abrir bases pelo tempo médio ou pela cobertura |
 | [Ônibus em linha](extensions/mobilog.exemplo.onibus) | uma linha de ônibus no trânsito simulado |
 | [Busca local 2-opt / Or-opt](extensions/mobilog.exemplo.busca-local) | um resolvedor simples, em C, para estudar |

@@ -23,6 +23,7 @@
   "help@en": "help.en.md",
   "changelog": "CHANGELOG.md",
   "screenshots": ["store/map.jpg"],
+  "modules": ["trafego"],
   "permissions": ["mapa.ler", "simulacao.ler", "mapa.desenhar"],
   "limits": {"memoryMB": 64},
   "contributes": [
@@ -60,11 +61,36 @@ Permission, category and contribution keys are fixed words (in Portuguese).
 | `help`, `help@<lang>` | store | the manual in Markdown (`help.md`, `help.en.md`) |
 | `changelog` | store | `CHANGELOG.md`, with a `## <version>` section for the current version |
 | `screenshots` | no | up to 4 `.png`/`.jpg` images in the package (≤ 300 KB each; 1280×720 suggested) |
+| `modules` | no | the simulation modules it needs on (below). Without the field: `["trafego"]` |
 | `permissions` | no | see [permissions.md](permissions.md) |
 | `limits.memoryMB` | no | 1 to 512 (default 64) |
 | `contributes` | no | what it adds to the interface (below) |
 
 "store": required to enter the store (`mobilog_ext check` checks it); the app accepts packages without.
+
+## `modules`
+
+The scenario chooses what is simulated (Área → O que é simulado). The extension says which modules it needs:
+
+| Module | What it is |
+|---|---|
+| `trafego` | the road traffic: the vehicles on the streets |
+| `clima` | the weather: the rain and the wind |
+
+- It runs while **all** of them are on. If one is off, it stays installed and enabled but waits, with
+  nothing loaded, and the app says why. When the module comes back, it starts again (`mlx_init`), with its
+  stored data.
+- Without the field it is `["trafego"]`, as in the versions of Mobilog where everything was traffic.
+- `[]`: it always runs, also without the traffic.
+- Up to 8 ids of lowercase letters, digits, `-` and `_`. One that the app doesn't know makes it wait too.
+
+Without the traffic, the map and route functions answer with the area's network, `sim.info` gives the time
+and zero vehicles, and the ones for speeds, passages, vehicles, experiments and scenario changes answer
+`MLX_ERR_UNAVAILABLE`. What the modules compute over the area is read with `field.list` and `field.read`
+([concepts.md](concepts.md)).
+
+The field is read since the first version of Mobilog with `field.read`. Earlier ones ignore it and run the
+extension only with the traffic: state `minAppVersion` if it depends on it.
 
 ## `contributes`
 

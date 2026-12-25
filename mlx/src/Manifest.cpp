@@ -31,6 +31,8 @@ const std::vector<PermissionInfo>& permissionTable() {
          "Rodar cópias da simulação em segundo plano para comparar alternativas (usa processador e memória).", true},
         {kPermFilesExport, "arquivos.exportar", "Salvar arquivos", "Oferecer arquivos para você salvar, sempre pelo diálogo do sistema.", false},
         {kPermFilesImport, "arquivos.importar", "Abrir arquivos", "Ler arquivos que você escolher no diálogo do sistema.", true},
+        {kPermFieldsRead, "campos.ler", "Ler os campos da simulação",
+         "Ver os valores que os módulos da simulação calculam sobre a área, como a chuva e o vento em cada ponto.", false},
     };
     return t;
 }
@@ -45,6 +47,11 @@ const PermissionInfo* permissionByKey(std::string_view key) {
     for (const auto& i : permissionTable())
         if (key == i.key) return &i;
     return nullptr;
+}
+
+bool validModuleKey(std::string_view id) {
+    if (id.empty() || id.size() > 40) return false;
+    return std::all_of(id.begin(), id.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_'; });
 }
 
 std::vector<Permission> permissionList(uint32_t mask) {
@@ -365,6 +372,19 @@ bool parseManifest(std::string_view text, const ManifestOptions& opt, Manifest& 
             }
     }
 
+    if (const auto it = j.find("modules"); it != j.end()) {
+        m.modules.clear();
+        if (!it->is_array() || it->size() > kMaxModules)
+            problems.push_back("modules: uma lista de até " + std::to_string(kMaxModules) + " módulos da simulação");
+        else
+            for (const auto& p : *it) {
+                const std::string id = p.is_string() ? p.get<std::string>() : std::string();
+                if (!validModuleKey(id))
+                    problems.push_back("modules: '" + (p.is_string() ? sanitizeText(id, 40) : p.dump()) + "' inválido (use a-z, 0-9, '-' e '_')");
+                else if (std::find(m.modules.begin(), m.modules.end(), id) == m.modules.end()) m.modules.push_back(id);
+            }
+    }
+
     if (const auto it = j.find("contributes"); it != j.end()) {
         if (!it->is_array()) problems.push_back("contributes: deve ser uma lista");
         else if (it->size() > 64) problems.push_back("contributes: itens demais (máximo 64)");
@@ -437,6 +457,7 @@ std::string manifestJson(const Manifest& m) {
     json perms = json::array();
     for (Permission p : permissionList(m.permissions)) perms.push_back(permissionInfo(p)->key);
     j["permissions"] = perms;
+    j["modules"] = m.modules;
     json con = json::array();
     for (const auto& c : m.contributes) {
         json o = {{"kind", contributionKindKey(c.kind)}, {"id", c.id}, {"title", c.title}};
