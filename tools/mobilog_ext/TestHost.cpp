@@ -4,7 +4,8 @@
 // mlx_shutdown. There is no map or simulation here: those functions answer "unavailable", as the
 // app does before an area is open, and the extension must cope. Calls to a function whose
 // permission the manifest does not ask for are errors (the app would refuse them too). An extension that
-// works on the weather ("modules": ["clima"]) gets sample fields: a shower where the tap is.
+// works on the weather ("modules": ["clima"]) gets sample fields, a shower where the tap is; one that works
+// on the wildfires ("queimadas"), a fire there.
 //
 // A script (--script roteiro.json) replaces the default run:
 //   [{"frames": 30}, {"tap": [-39.27, -14.78]}, {"tool": "medir", "action": "tap", "at": [-39.27, -14.78]},
@@ -198,32 +199,47 @@ struct Host {
         return kErrUnavailable;
     }
 
-    // The weather's fields, new ones every simulated minute (30 frames here): a shower that grows and fades.
+    // Sample fields of the modules it declares, new ones every simulated minute (30 frames here): a shower that
+    // grows and fades, a fire that spreads over a grid that grows with it.
     int32_t field(uint32_t fn, const std::string& in, Bytes& out) {
-        static constexpr std::pair<const char*, const char*> kFields[] = {{"chuva", "mm/h"}, {"vento_u", "m/s"}, {"vento_v", "m/s"}};
-        static constexpr uint32_t kCols = 24, kRows = 16;
-        static constexpr double kStep = 0.005;  // degrees
-        const bool weather = std::find(manifest.modules.begin(), manifest.modules.end(), "clima") != manifest.modules.end();
+        struct Sample { const char *module, *id, *unit; };
+        static constexpr Sample kFields[] = {{"clima", "chuva", "mm/h"},  {"clima", "vento_u", "m/s"},  {"clima", "vento_v", "m/s"},
+                                             {"clima", "umidade", "%"},   {"queimadas", "fogo", "kW/m"}, {"queimadas", "queimado", ""},
+                                             {"queimadas", "chegada", "min"}, {"queimadas", "fumaca", "mg/m³"}};
+        std::vector<Sample> there;
+        for (const Sample& f : kFields)
+            if (std::find(manifest.modules.begin(), manifest.modules.end(), f.module) != manifest.modules.end()) there.push_back(f);
         const int minute = frames / 30;
         WireWriter w;
         if (fn == kFnFieldList) {
-            w.u32(weather ? uint32_t(std::size(kFields)) : 0);
-            if (weather)
-                for (const auto& [id, unit] : kFields) w.str(id).str(unit).f64(minute * 60.0).u64(uint64_t(minute) + 1);
+            w.u32(uint32_t(there.size()));
+            for (const Sample& f : there) w.str(f.id).str(f.unit).f64(minute * 60.0).u64(uint64_t(minute) + 1);
         } else {
             WireReader r(reinterpret_cast<const uint8_t*>(in.data()), in.size());
             const std::string id = r.str();
             if (!r.done()) return kErrInvalid;
-            if (!weather || std::none_of(std::begin(kFields), std::end(kFields), [&](const auto& f) { return id == f.first; })) return kErrNotFound;
-            w.f64(minute * 60.0).u64(uint64_t(minute) + 1).u32(kCols);
-            for (uint32_t c = 0; c < kCols; ++c) w.f64(kTapLon + (c - kCols / 2.0) * kStep);
-            w.u32(kRows);
-            for (uint32_t c = 0; c < kRows; ++c) w.f64(kTapLat + (c - kRows / 2.0) * kStep);
-            w.u32(kCols * kRows);
+            const auto it = std::find_if(there.begin(), there.end(), [&](const Sample& f) { return id == f.id; });
+            if (it == there.end()) return kErrNotFound;
+            const bool fire = it->module == std::string_view("queimadas");
+            const uint32_t cols = fire ? 16 + 2 * uint32_t(minute) : 24, rows = fire ? cols : 16;
+            const double step = fire ? 0.0003 : 0.005;  // degrees
+            w.f64(minute * 60.0).u64(uint64_t(minute) + 1).u32(cols);
+            for (uint32_t c = 0; c < cols; ++c) w.f64(kTapLon + (c - cols / 2.0) * step);
+            w.u32(rows);
+            for (uint32_t c = 0; c < rows; ++c) w.f64(kTapLat + (c - rows / 2.0) * step);
+            w.u32(cols * rows);
             const float peak = float(20 * (1 + std::sin(minute * 0.5)));
-            for (uint32_t i = 0; i < kCols * kRows; ++i) {
-                const double x = i % kCols - kCols / 2.0, y = i / kCols - kRows / 2.0;
-                w.f32(id == "chuva" ? peak * float(std::exp(-(x * x + y * y) / 18)) : 3.0f);
+            for (uint32_t i = 0; i < cols * rows; ++i) {
+                const double x = i % cols - cols / 2.0, y = i / cols - rows / 2.0;
+                const int since = minute - int(std::hypot(x, y));  // the fire goes one cell a minute, from the middle
+                float v = 3;                                       // the wind
+                if (id == "chuva") v = peak * float(std::exp(-(x * x + y * y) / 18));
+                else if (id == "umidade") v = 40;
+                else if (id == "fogo") v = since == 0 ? 500.0f : 0.0f;
+                else if (id == "queimado") v = since >= 0 ? 1.0f : 0.0f;
+                else if (id == "chegada") v = since >= 0 ? float(minute - since) : -1.0f;
+                else if (id == "fumaca") v = since >= 0 ? 0.5f : 0.0f;
+                w.f32(v);
             }
         }
         out = w.take();

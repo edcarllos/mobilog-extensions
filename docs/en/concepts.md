@@ -77,13 +77,23 @@ numbers never change.
 
 ## Fields: what the modules compute
 
-The simulation modules write **fields**: grids with one number per cell over the area. The weather writes
-`chuva` (the rain, mm/h), `vento_u` and `vento_v` (the wind, m/s, eastwards and northwards). With the
-`campos.ler` permission:
+The simulation modules write **fields**: grids with one number per cell over the area.
+
+| Field | Module | What it is | Cells |
+|---|---|---|---|
+| `chuva` | `clima` | the rain, in mm/h | 500 m |
+| `vento_u`, `vento_v` | `clima` | the wind, in m/s, eastwards and northwards | the same over the whole area |
+| `umidade` | `clima` | the humidity of the air, in % | the same over the whole area |
+| `fogo` | `queimadas` | how intense the flames are at the fire's front, in kW/m (0: no flames) | 30 m |
+| `queimado` | `queimadas` | how much of the cell has burnt, from 0 to 1 | 30 m |
+| `chegada` | `queimadas` | the minute the fire got there, counted from the start of the simulation (−1: it hasn't) | 30 m |
+| `fumaca` | `queimadas` | the smoke near the ground, in mg/m³ | 250 m |
+
+With the `campos.ler` permission:
 
 - `field.list` says which ones exist now, their unit, the simulated time from which the values hold and their
   version. It is cheap: look at the version (`mlx_field_version`) and read the field only when it is another
-  one. The weather's change every simulated minute, and at once when the user edits the scenario, also with the
+  one. They change every simulated minute, and at once when the user edits the scenario, also with the
   simulation paused.
 - `field.read` brings a whole field. Over a large area it is a few megabytes: don't read it every frame.
 
@@ -100,6 +110,26 @@ if (mlx_field_version("chuva") != seen && mlx_field_read("chuva", &rain) == 0) {
 ```cpp
 if (mlx::Field rain("chuva"); rain.ok()) { float there = rain.at(-39.28, -14.79); }
 ```
+
+**The grid isn't always the same.** Those of the fire and the smoke cover only where there is something to show,
+and grow and move with it: read its size (`cols`, `rows`) and the positions (`mlx_field_lon`, `mlx_field_lat`) on
+every read. Outside the grid there is no fire and no smoke. In a very large fire the cells get larger (60 m, 120 m…).
+
+**`mlx_field_at` blends cells, and that only suits what changes little by little** (the rain, the wind, the
+smoke). The −1 of `chegada` blended with its neighbour gives a minute that never was, and outside the grid the
+answer is 0, which there would mean "burnt in the first minute". Read `chegada` cell by cell:
+
+```c
+mlx_field arrival;
+if (mlx_field_read("chegada", &arrival) == 0) {
+    const float now = (float)(arrival.time / 60);       /* in minutes, like the values */
+    uint32_t in_the_last_hour = 0;
+    for (uint32_t i = 0; i < arrival.cols * arrival.rows; ++i)
+        if (arrival.values[i] >= 0 && now - arrival.values[i] < 60) ++in_the_last_hour;
+}
+```
+
+The fire is a study, not an alert: if the extension shows it, tell its users so.
 
 The values live in the buffer of `mlx_call_big`: they last until the next call that uses it. A task reads the
 fields as they were when it started. A field of a module that is off answers `MLX_ERR_NOT_FOUND`; one without

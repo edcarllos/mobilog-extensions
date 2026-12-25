@@ -71,7 +71,8 @@ O cenário escolhe o que é simulado (Área → O que é simulado). A extensão 
 | Módulo | O que é |
 |---|---|
 | `trafego` | o trânsito: os veículos nas ruas |
-| `clima` | a chuva e o vento |
+| `clima` | a chuva, o vento e a umidade do ar |
+| `queimadas` | o fogo na vegetação e a fumaça |
 
 - Ela roda enquanto **todos** estão ligados. Se um está desligado, continua instalada e ligada, mas espera
   sem carregar nada, e o app diz por quê. Quando o módulo volta, ela liga de novo (`mlx_init`), com os

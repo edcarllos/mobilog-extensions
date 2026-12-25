@@ -75,7 +75,8 @@ The scenario chooses what is simulated (Área → O que é simulado). The extens
 | Module | What it is |
 |---|---|
 | `trafego` | the road traffic: the vehicles on the streets |
-| `clima` | the weather: the rain and the wind |
+| `clima` | the weather: the rain, the wind and the humidity |
+| `queimadas` | the wildfires: the fire in the vegetation and its smoke |
 
 - It runs while **all** of them are on. If one is off, it stays installed and enabled but waits, with
   nothing loaded, and the app says why. When the module comes back, it starts again (`mlx_init`), with its

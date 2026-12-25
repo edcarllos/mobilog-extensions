@@ -78,12 +78,23 @@ números nunca mudam.
 
 ## Campos: o que os módulos calculam
 
-Os módulos da simulação escrevem **campos**: grades com um número por célula sobre a área. O clima escreve
-`chuva` (mm/h), `vento_u` e `vento_v` (m/s, para leste e para norte). Com a permissão `campos.ler`:
+Os módulos da simulação escrevem **campos**: grades com um número por célula sobre a área.
+
+| Campo | Módulo | O que é | Células |
+|---|---|---|---|
+| `chuva` | `clima` | a chuva, em mm/h | 500 m |
+| `vento_u`, `vento_v` | `clima` | o vento, em m/s, para leste e para norte | o mesmo na área toda |
+| `umidade` | `clima` | a umidade do ar, em % | a mesma na área toda |
+| `fogo` | `queimadas` | a intensidade das chamas na frente do fogo, em kW/m (0: sem chamas) | 30 m |
+| `queimado` | `queimadas` | quanto da célula já queimou, de 0 a 1 | 30 m |
+| `chegada` | `queimadas` | o minuto em que o fogo chegou, contado do começo da simulação (−1: não chegou) | 30 m |
+| `fumaca` | `queimadas` | a fumaça perto do chão, em mg/m³ | 250 m |
+
+Com a permissão `campos.ler`:
 
 - `field.list` diz quais existem agora, a unidade, o tempo simulado a partir do qual os valores valem e a
-  versão deles. É barata: olhe a versão (`mlx_field_version`) e leia o campo só quando ela for outra. Os do
-  clima mudam a cada minuto simulado, e na hora quando o usuário edita o cenário, também com a simulação pausada.
+  versão deles. É barata: olhe a versão (`mlx_field_version`) e leia o campo só quando ela for outra. Eles
+  mudam a cada minuto simulado, e na hora quando o usuário edita o cenário, também com a simulação pausada.
 - `field.read` traz um campo inteiro. Numa área grande são alguns megabytes: não leia a cada quadro.
 
 ```c
@@ -99,6 +110,26 @@ if (mlx_field_version("chuva") != lida && mlx_field_read("chuva", &chuva) == 0) 
 ```cpp
 if (mlx::Field chuva("chuva"); chuva.ok()) { float ali = chuva.at(-39.28, -14.79); }
 ```
+
+**A grade não é sempre a mesma.** As do fogo e da fumaça cobrem só onde há o que mostrar, e crescem e andam
+com ele: leia o tamanho (`cols`, `rows`) e as posições (`mlx_field_lon`, `mlx_field_lat`) a cada leitura. Fora da grade
+não há fogo nem fumaça. Num fogo muito grande as células ficam maiores (60 m, 120 m…).
+
+**`mlx_field_at` mistura células, e isso só serve para o que varia aos poucos** (a chuva, o vento, a fumaça).
+O −1 de `chegada` misturado com o vizinho dá um minuto que nunca existiu, e fora da grade a resposta é 0, que
+nela seria "queimou no primeiro minuto". Leia `chegada` célula a célula:
+
+```c
+mlx_field chegada;
+if (mlx_field_read("chegada", &chegada) == 0) {
+    const float agora = (float)(chegada.time / 60);     /* em minutos, como os valores */
+    uint32_t na_ultima_hora = 0;
+    for (uint32_t i = 0; i < chegada.cols * chegada.rows; ++i)
+        if (chegada.values[i] >= 0 && agora - chegada.values[i] < 60) ++na_ultima_hora;
+}
+```
+
+O fogo é um estudo, não um alerta: se a extensão o mostra, diga isso a quem a usa.
 
 Os valores ficam no buffer de `mlx_call_big`: valem até a próxima chamada que o use. Uma tarefa lê os campos
 de quando ela começou. Um campo de módulo desligado responde `MLX_ERR_NOT_FOUND`; um ainda sem valores,

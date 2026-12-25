@@ -1,5 +1,15 @@
 # Novidades / Changes
 
+## 2026-12 — campos das queimadas / the wildfires' fields
+
+- Módulo novo, `queimadas`, com os campos `fogo`, `queimado`, `chegada` e `fumaca`; o clima ganha `umidade`. O que
+  é cada um, e como ler uma grade que cresce com o fogo, está em `docs/pt/conceitos.md`. Nenhuma função nova.
+- `mobilog_ext`: o `check` conhece `queimadas`, e o `test` responde com um fogo de exemplo a quem o declara.
+- A new module, `queimadas` (the wildfires), with the fields `fogo`, `queimado`, `chegada` and `fumaca`; the weather
+  gets `umidade`. What each one is, and how to read a grid that grows with the fire, is in `docs/en/concepts.md`.
+  No new functions.
+- `mobilog_ext`: `check` knows `queimadas`, and `test` answers with a sample fire to whoever declares it.
+
 ## 2026-12 — módulos da simulação e campos / simulation modules and fields
 
 - Manifesto: `modules`, os módulos da simulação de que a extensão precisa ligados (`trafego`, `clima`). Sem o

@@ -81,7 +81,7 @@ constexpr size_t kMaxModules = 8;
 
 // The simulation modules of the Mobilog as of this version, for those who write a manifest ("trafego" is the
 // road traffic). An app may have fewer, and a later one more: any well-formed id is accepted.
-constexpr const char* kKnownModules[] = {"trafego", "clima"};
+constexpr const char* kKnownModules[] = {"trafego", "clima", "queimadas"};
 bool validModuleKey(std::string_view id);  // [a-z0-9_-], 1-40 chars
 
 struct SemVer {

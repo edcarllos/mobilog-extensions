@@ -181,7 +181,9 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
 #define MLX_FN_SOLVER_PROGRESS 203 /* [R] u64 iterações desde o último aviso → nada (a Bancada mostra iterações/s) */
 
 /* Campos (campos.ler): grades com um número por célula sobre a área, que os módulos da simulação ligados
- * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte). Cada campo vale
+ * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte; "umidade" em %.
+ * queimadas: "fogo" em kW/m; "queimado" de 0 a 1; "chegada" em minutos simulados, -1 onde o fogo não chegou;
+ * "fumaca" em mg/m³). A grade é outra quando o fogo cresce: leia-a junto com os valores. Cada campo vale
  * a partir do seu tempo simulado até o próximo; nas tarefas, são os de quando a tarefa começou. A versão é outra
  * sempre que os valores mudam, também quando o cenário é editado e o tempo é o mesmo. */
 #define MLX_FN_FIELD_LIST 210 /* [G T] nada → lista: texto id, texto unidade, f64 tempo simulado s (-1: ainda sem valores),
@@ -679,7 +681,8 @@ static inline double mlx_field_lat(const mlx_field* f, uint32_t row) {
     __builtin_memcpy(&v, f->lats_ + (size_t)row * 8, 8);
     return v;
 }
-/* O valor num ponto, misturando as quatro células em volta, como o app faz (0 fora da grade). */
+/* O valor num ponto, misturando as quatro células em volta, como o app faz (0 fora da grade). Não serve para
+ * "chegada", em que -1 é "não chegou": essa se lê célula a célula, em values. */
 static inline float mlx_field_at(const mlx_field* f, double lon, double lat) {
     const double west = mlx_field_lon(f, 0), dx = mlx_field_lon(f, 1) - west;
     double x = (lon - west) / dx; /* 0 = centro da primeira coluna */
