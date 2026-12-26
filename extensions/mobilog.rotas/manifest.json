@@ -2,7 +2,7 @@
   "id": "mobilog.rotas",
   "name": "Rotas e entregas",
   "name@en": "Routing and delivery",
-  "version": "2.0.3",
+  "version": "2.0.2",
   "apiVersion": 1,
   "author": "Mobilog",
   "license": "MIT",
@@ -20,7 +20,6 @@
   "iconMono": "icon-mono.svg",
   "changelog": "CHANGELOG.md",
   "screenshots": ["store/mapa.jpg"],
-  "modules": ["trafego"],
   "permissions": [],
   "limits": {"memoryMB": 512},
   "contributes": [

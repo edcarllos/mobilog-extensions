@@ -19,6 +19,7 @@
   "icon": "icon.svg",
   "iconMono": "icon-mono.svg",
   "changelog": "CHANGELOG.md",
+  "minAppVersion": "0.22.0",
   "modules": ["clima"],
   "permissions": ["campos.ler", "mapa.desenhar", "mapa.ferramentas"],
   "limits": {"memoryMB": 16},
