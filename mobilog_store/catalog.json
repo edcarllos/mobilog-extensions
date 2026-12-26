@@ -66,6 +66,43 @@
   },
   {
    "author": "Mobilog (exemplo do SDK)",
+   "category": "analise",
+   "description": "Lê a chuva e o vento que o clima do cenário simula: marca no mapa onde chove mais, mostra a média e a parte da área com chuva, acompanha um ponto escolhido e desenha tudo ao longo do tempo. Funciona também sem o trânsito.",
+   "description@en": "Reads the rain and the wind that the scenario's weather simulates: marks where it rains most on the map, shows the mean and how much of the area is wet, follows a point you choose and charts it over time. It also works without the traffic.",
+   "example": true,
+   "file": "mobilog.exemplo.chuva-1.0.0.mlx",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\">\n  <rect x=\"2\" y=\"2\" width=\"44\" height=\"44\" rx=\"11\" fill=\"#1D4ED8\"/>\n  <path d=\"M15 28 a7 7 0 0 1 0 -14 a9.5 9.5 0 0 1 18 1.5 a6.3 6.3 0 0 1 0 12.5 z\" fill=\"#FFFFFF\"/>\n  <path d=\"M17 32 l-2 6\" fill=\"none\" stroke=\"#93C5FD\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <path d=\"M25 32 l-2 6\" fill=\"none\" stroke=\"#93C5FD\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <path d=\"M33 32 l-2 6\" fill=\"none\" stroke=\"#93C5FD\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n</svg>\n",
+   "iconMono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M7 14a4 4 0 0 1 0-8a5.5 5.5 0 0 1 10.5 1a3.5 3.5 0 0 1 0 7z\"/>\n  <path d=\"M8 17l-1 3\"/>\n  <path d=\"M12.5 17l-1 3\"/>\n  <path d=\"M17 17l-1 3\"/>\n</svg>\n",
+   "id": "mobilog.exemplo.chuva",
+   "keywords": [
+    "chuva",
+    "clima",
+    "vento",
+    "tempo"
+   ],
+   "license": "MIT",
+   "minAppVersion": "0.22.0",
+   "modules": [
+    "clima"
+   ],
+   "name": "Onde chove",
+   "name@en": "Where it rains",
+   "permissions": [
+    "mapa.desenhar",
+    "mapa.ferramentas",
+    "campos.ler"
+   ],
+   "repository": "https://github.com/edcarllos/mobilog-extensions/tree/main/extensions/mobilog.exemplo.chuva",
+   "sha512": "4b906a6372275d853d6d3ab30bfc66f9b7d92ab0833be11a692815994fc2af53057e164b8c70b8353a12f1a8454865b188269d706cab8d2daf9a0d4541d3831f",
+   "signerKey": "kHhHXOqGFZCifFw4kjtYrnGJSWmf2NkGSTMNKbZ+Ysg=",
+   "size": 9311,
+   "summary": "Quanto chove agora, onde chove mais e quanto chove num ponto.",
+   "summary@en": "How much it rains now, where it rains most and at a point.",
+   "updated": "2026-12-26",
+   "version": "1.0.0"
+  },
+  {
+   "author": "Mobilog (exemplo do SDK)",
    "category": "transporte",
    "description": "Uma linha de ônibus circular desenhada no mapa, com ônibus rodando no meio do trânsito da simulação: intervalo, tempo de parada, tempo de volta e regularidade.",
    "description@en": "A circular bus line drawn on the map, with buses running in the traffic of the simulation: headway, dwell time, round-trip time and regularity.",
@@ -162,7 +199,7 @@
    "size": 231861,
    "summary": "Os algoritmos de roteirização do Mobilog: do vizinho mais próximo ao HGS.",
    "summary@en": "Mobilog's routing algorithms: from nearest neighbour to HGS.",
-   "updated": "2026-11-02",
+   "updated": "2026-12-26",
    "version": "2.0.2"
   }
  ],

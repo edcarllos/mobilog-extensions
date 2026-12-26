@@ -1,1 +1,1 @@
-mobilog-catalog-signature-v1 kHhHXOqGFZCifFw4kjtYrnGJSWmf2NkGSTMNKbZ+Ysg= H7K5XMCqPiwEMUPZLVyK6T3v4QkEcK5JVuF+Uofdp4UUaAeCJi7t59YBPq0KZorDdJVijCF/iZX13akc7CuHAA==
+mobilog-catalog-signature-v1 kHhHXOqGFZCifFw4kjtYrnGJSWmf2NkGSTMNKbZ+Ysg= YoghNrIYjTI2p5NzhmKzrExBLuzA9aSChgSjalaQeU8fEDdhj2A5BewStgcNRRaiYbNoYzfN34LijyfyEN0sDA==
