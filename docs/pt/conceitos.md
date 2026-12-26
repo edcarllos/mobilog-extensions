@@ -85,6 +85,7 @@ Os módulos da simulação escrevem **campos**: grades com um número por célul
 | `chuva` | `clima` | a chuva, em mm/h | 500 m |
 | `vento_u`, `vento_v` | `clima` | o vento, em m/s, para leste e para norte | o mesmo na área toda |
 | `umidade` | `clima` | a umidade do ar, em % | a mesma na área toda |
+| `temperatura` | `clima` | a temperatura do ar, em °C, desde o app 0.23. Só muda num dia real; nos outros é sempre 25 | a mesma na área toda |
 | `fogo` | `queimadas` | a intensidade das chamas na frente do fogo, em kW/m (0: sem chamas) | 30 m |
 | `queimado` | `queimadas` | quanto da célula já queimou, de 0 a 1 | 30 m |
 | `chegada` | `queimadas` | o minuto em que o fogo chegou, contado do começo da simulação (−1: não chegou) | 30 m |

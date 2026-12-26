@@ -84,6 +84,7 @@ The simulation modules write **fields**: grids with one number per cell over the
 | `chuva` | `clima` | the rain, in mm/h | 500 m |
 | `vento_u`, `vento_v` | `clima` | the wind, in m/s, eastwards and northwards | the same over the whole area |
 | `umidade` | `clima` | the humidity of the air, in % | the same over the whole area |
+| `temperatura` | `clima` | the temperature of the air, in °C, since app 0.23. It only changes on a real day; on the others it is always 25 | the same over the whole area |
 | `fogo` | `queimadas` | how intense the flames are at the fire's front, in kW/m (0: no flames) | 30 m |
 | `queimado` | `queimadas` | how much of the cell has burnt, from 0 to 1 | 30 m |
 | `chegada` | `queimadas` | the minute the fire got there, counted from the start of the simulation (−1: it hasn't) | 30 m |

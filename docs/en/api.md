@@ -29,7 +29,7 @@ Each function is called with `mobilog_call(number, request, size, answer, capaci
 | `route.costs_from` `MLX_FN_ROUTE_COSTS_FROM` | 121 | `mapa.ler` | hooks, tasks, solvers | u32 de, u8 custo → lista de f32 por nó (infinito: inalcançável) |
 | `route.matrix` `MLX_FN_ROUTE_MATRIX` | 122 | `mapa.ler` | hooks, tasks, solvers | u8 custo, lista de u32 nós → lista de n×n f32 (linha = origem); até 100 nós nos ganchos, 2000 nas tarefas |
 | **Simulation (simulacao.ler; hooks only)** | | | | |
-| `sim.info` `MLX_FN_SIM_INFO` | 130 | `simulacao.ler` | hooks | nada → f64 tempo simulado s, f64 hora do dia, f64 ms por passo, i32 dia da semana, u32 veículos ativos, u32 chegadas, u32 alvo, f32 km/h médios, u64 versão, u8 pausada |
+| `sim.info` `MLX_FN_SIM_INFO` | 130 | `simulacao.ler` | hooks | nada → f64 tempo simulado s, f64 hora do dia, f64 ms por passo, i32 dia da semana, u32 veículos ativos, u32 chegadas, u32 alvo, f32 km/h médios, u64 versão, u8 pausada; desde o app 0.23, i32 data em dias desde 1/1/1970 (INT32_MIN: sem data) |
 | `sim.speed_ratios` `MLX_FN_SIM_SPEED_RATIOS` | 131 | `simulacao.ler` | hooks | nada → lista de f32 por trecho: velocidade / limite agora |
 | `sim.passages` `MLX_FN_SIM_PASSAGES` | 132 | `simulacao.ler` | hooks | nada → lista de u32 por trecho: veículos desde o início |
 | `sim.edge_times` `MLX_FN_SIM_EDGE_TIMES` | 133 | `simulacao.ler` | hooks | nada → lista de f32 por trecho: tempo de travessia medido, s |

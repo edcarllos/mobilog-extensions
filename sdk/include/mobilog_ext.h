@@ -109,7 +109,8 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
 
 /* Simulação (simulacao.ler; só ganchos) */
 #define MLX_FN_SIM_INFO 130 /* nada → f64 tempo simulado s, f64 hora do dia, f64 ms por passo, i32 dia da semana,
-                               u32 veículos ativos, u32 chegadas, u32 alvo, f32 km/h médios, u64 versão, u8 pausada */
+                               u32 veículos ativos, u32 chegadas, u32 alvo, f32 km/h médios, u64 versão, u8 pausada;
+                               desde o app 0.23, i32 data em dias desde 1/1/1970 (INT32_MIN: sem data) */
 #define MLX_FN_SIM_SPEED_RATIOS 131 /* nada → lista de f32 por trecho: velocidade / limite agora */
 #define MLX_FN_SIM_PASSAGES 132     /* nada → lista de u32 por trecho: veículos desde o início */
 #define MLX_FN_SIM_EDGE_TIMES 133   /* nada → lista de f32 por trecho: tempo de travessia medido, s */
@@ -181,7 +182,8 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
 #define MLX_FN_SOLVER_PROGRESS 203 /* [R] u64 iterações desde o último aviso → nada (a Bancada mostra iterações/s) */
 
 /* Campos (campos.ler): grades com um número por célula sobre a área, que os módulos da simulação ligados
- * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte; "umidade" em %.
+ * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte; "umidade" em %;
+ * "temperatura" em °C, desde o app 0.23, que só muda num dia real: nos outros é sempre 25.
  * queimadas: "fogo" em kW/m; "queimado" de 0 a 1; "chegada" em minutos simulados, -1 onde o fogo não chegou;
  * "fumaca" em mg/m³). A grade é outra quando o fogo cresce: leia-a junto com os valores. Cada campo vale
  * a partir do seu tempo simulado até o próximo; nas tarefas, são os de quando a tarefa começou. A versão é outra

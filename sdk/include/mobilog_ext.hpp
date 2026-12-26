@@ -174,6 +174,7 @@ struct SimInfo {
     uint32_t active = 0, arrived = 0, target = 0;
     float meanSpeedKmh = 0;
     bool paused = false;
+    int32_t day = INT32_MIN;  // a data, em dias desde 1/1/1970; INT32_MIN: a simulação não tem data, ou o app é de antes da 0.23
 };
 inline bool simInfo(SimInfo& s) {
     Answer a = call(MLX_FN_SIM_INFO);
@@ -184,6 +185,7 @@ inline bool simInfo(SimInfo& s) {
     s.meanSpeedKmh = a.in.f32();
     a.in.u64();
     s.paused = a.in.u8() != 0;
+    if (a.in.ok() && a.in.left() >= 4) s.day = a.in.i32();
     return a.in.ok();
 }
 
