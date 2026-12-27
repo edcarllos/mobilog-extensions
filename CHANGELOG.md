@@ -1,5 +1,10 @@
 # Novidades / Changes
 
+## Com o app 0.23 / with app 0.23 — alagamentos / floods
+
+- Módulo novo, `alagamentos`, com o campo `agua` (cm). O `check` o conhece, e o `test` responde com água de exemplo.
+- A new module, `alagamentos` (the floods), with the field `agua` (cm). `check` knows it, and `test` answers with sample water.
+
 ## 2026-12 — campos das queimadas / the wildfires' fields
 
 - Módulo novo, `queimadas`, com os campos `fogo`, `queimado`, `chegada` e `fumaca`; o clima ganha `umidade`. O que

@@ -90,6 +90,7 @@ Os módulos da simulação escrevem **campos**: grades com um número por célul
 | `queimado` | `queimadas` | quanto da célula já queimou, de 0 a 1 | 30 m |
 | `chegada` | `queimadas` | o minuto em que o fogo chegou, contado do começo da simulação (−1: não chegou) | 30 m |
 | `fumaca` | `queimadas` | a fumaça perto do chão, em mg/m³ | 250 m |
+| `agua` | `alagamentos` | a água sobre o chão, em cm, desde o app 0.23. A grade só cobre onde há água, e muda com ela; sem água nenhuma, são 2 × 2 zeros | 38 m |
 
 Com a permissão `campos.ler`:
 

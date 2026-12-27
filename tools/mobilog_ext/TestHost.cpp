@@ -5,7 +5,7 @@
 // app does before an area is open, and the extension must cope. Calls to a function whose
 // permission the manifest does not ask for are errors (the app would refuse them too). An extension that
 // works on the weather ("modules": ["clima"]) gets sample fields, a shower where the tap is; one that works
-// on the wildfires ("queimadas"), a fire there.
+// on the wildfires ("queimadas"), a fire there; on the floods ("alagamentos"), water there.
 //
 // A script (--script roteiro.json) replaces the default run:
 //   [{"frames": 30}, {"tap": [-39.27, -14.78]}, {"tool": "medir", "action": "tap", "at": [-39.27, -14.78]},
@@ -205,7 +205,7 @@ struct Host {
         struct Sample { const char *module, *id, *unit; };
         static constexpr Sample kFields[] = {{"clima", "chuva", "mm/h"},  {"clima", "vento_u", "m/s"},  {"clima", "vento_v", "m/s"},
                                              {"clima", "umidade", "%"},   {"queimadas", "fogo", "kW/m"}, {"queimadas", "queimado", ""},
-                                             {"queimadas", "chegada", "min"}, {"queimadas", "fumaca", "mg/m³"}};
+                                             {"queimadas", "chegada", "min"}, {"queimadas", "fumaca", "mg/m³"}, {"alagamentos", "agua", "cm"}};
         std::vector<Sample> there;
         for (const Sample& f : kFields)
             if (std::find(manifest.modules.begin(), manifest.modules.end(), f.module) != manifest.modules.end()) there.push_back(f);
@@ -239,6 +239,7 @@ struct Host {
                 else if (id == "queimado") v = since >= 0 ? 1.0f : 0.0f;
                 else if (id == "chegada") v = since >= 0 ? float(minute - since) : -1.0f;
                 else if (id == "fumaca") v = since >= 0 ? 0.5f : 0.0f;
+                else if (id == "agua") v = 3 * peak * float(std::exp(-(x * x + y * y) / 6));
                 w.f32(v);
             }
         }

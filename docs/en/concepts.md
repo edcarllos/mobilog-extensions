@@ -89,6 +89,7 @@ The simulation modules write **fields**: grids with one number per cell over the
 | `queimado` | `queimadas` | how much of the cell has burnt, from 0 to 1 | 30 m |
 | `chegada` | `queimadas` | the minute the fire got there, counted from the start of the simulation (−1: it hasn't) | 30 m |
 | `fumaca` | `queimadas` | the smoke near the ground, in mg/m³ | 250 m |
+| `agua` | `alagamentos` | the water over the ground, in cm, since app 0.23. The grid only covers where there is water, and changes with it; with none at all, it is 2 × 2 zeros | 38 m |
 
 With the `campos.ler` permission:
 

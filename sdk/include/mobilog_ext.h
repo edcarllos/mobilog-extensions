@@ -185,7 +185,8 @@ MLX_IMPORT("take") int32_t mobilog_take(void* out, int32_t outCap);
  * escrevem (clima: "chuva" em mm/h; "vento_u" e "vento_v" em m/s, para leste e para norte; "umidade" em %;
  * "temperatura" em °C, desde o app 0.23, que só muda num dia real: nos outros é sempre 25.
  * queimadas: "fogo" em kW/m; "queimado" de 0 a 1; "chegada" em minutos simulados, -1 onde o fogo não chegou;
- * "fumaca" em mg/m³). A grade é outra quando o fogo cresce: leia-a junto com os valores. Cada campo vale
+ * "fumaca" em mg/m³; alagamentos: "agua" em cm, desde o app 0.23, só onde há água).
+ * A grade é outra quando o fogo ou a água cresce: leia-a junto com os valores. Cada campo vale
  * a partir do seu tempo simulado até o próximo; nas tarefas, são os de quando a tarefa começou. A versão é outra
  * sempre que os valores mudam, também quando o cenário é editado e o tempo é o mesmo. */
 #define MLX_FN_FIELD_LIST 210 /* [G T] nada → lista: texto id, texto unidade, f64 tempo simulado s (-1: ainda sem valores),
