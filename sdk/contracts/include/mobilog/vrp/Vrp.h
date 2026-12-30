@@ -109,6 +109,7 @@ struct VrpSolution {
     double money = 0;      // total cost [R$] (mixed fleets)
     double tolls = 0;      // total tolls [R$]
     bool feasible = false;  // every hard constraint satisfied and every request served
+    double violation = 0;  // how far from feasible (weighted lateness, overload, requests left out...), 0 when feasible
 };
 
 // Detailed evaluation of one route driven by vehicle k.

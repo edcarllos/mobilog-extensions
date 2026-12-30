@@ -24,7 +24,8 @@ são o id do resolvedor e a instância (formato em `sdk/include/mobilog_ext.h`; 
 limite, o tempo decorrido e os parâmetros.
 
 Mande cada solução melhor com `solver.offer` (as rotas: listas de locais 1..m-1). O app confere a
-viabilidade e responde o custo dele, se é viável e se melhorou. Pare quando `mobilog_cancelled()`
+viabilidade e responde o custo dele, se é viável e se melhorou: entre duas inviáveis, vale a mais perto de
+ser viável, custe o que custar. Pare quando `mobilog_cancelled()`
 disser 1 (tempo limite ou Cancelar).
 
 ## Em paralelo e em fatias

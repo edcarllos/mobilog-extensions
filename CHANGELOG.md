@@ -1,5 +1,18 @@
 # Novidades / Changes
 
+## Depois do app 0.26 / after app 0.26
+
+- Resolvedores: entre duas soluções inviáveis (um pedido já atrasado, por exemplo), o app fica com a mais perto de ser
+  viável, e não com a mais barata. Os pacotes publicados não mudam. Em C++, `VrpSolution` ganhou `violation`.
+- Formato: um módulo que usa uma variável global que não existe é recusado; um catálogo ou uma assinatura com campos do
+  tipo errado não param mais o app; tirar uma extensão da loja de um
+  servidor tira todas as versões dela.
+- Solvers: of two infeasible solutions (an order already late, for instance), the app keeps the nearest to feasible, not
+  the cheapest. Published packages don't change. In C++, `VrpSolution` has a new field, `violation`.
+- Format: a module that uses a global variable that doesn't exist is refused; a catalog or a signature with fields of the
+  wrong type no longer stops the app; taking an extension out of a server's store takes
+  out every version of it.
+
 ## Com o app 0.23 / with app 0.23 — alagamentos / floods
 
 - Módulo novo, `alagamentos`, com o campo `agua` (cm). O `check` o conhece, e o `test` responde com água de exemplo.

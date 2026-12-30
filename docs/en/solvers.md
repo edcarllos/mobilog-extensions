@@ -24,7 +24,8 @@ is the solver's id and the instance (layout in `sdk/include/mobilog_ext.h`; in C
 the elapsed time and the parameters.
 
 Send each better solution with `solver.offer` (the routes: lists of locations 1..m-1). The app checks
-feasibility and answers with its own cost, whether it is feasible and whether it improved. Stop when
+feasibility and answers with its own cost, whether it is feasible and whether it improved: of two
+infeasible ones, the nearest to feasible is the better, whatever it costs. Stop when
 `mobilog_cancelled()` returns 1 (time limit or Cancel).
 
 ## In parallel and in slices

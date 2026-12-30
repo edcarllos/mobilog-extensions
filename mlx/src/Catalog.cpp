@@ -193,6 +193,12 @@ PublishedCatalog publishFolders(const std::vector<std::string>& dirs, const std:
     out.json = catalogJson(c);
     return out;
 }
+
+// A field's text: none when it is missing or of another type (a catalog comes from whoever serves it).
+std::string textOf(const json& x, const char* key) {
+    const auto it = x.find(key);
+    return it != x.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
 }  // namespace
 
 bool parseCatalog(std::string_view text, Catalog& out, std::string* error) {
@@ -201,27 +207,25 @@ bool parseCatalog(std::string_view text, Catalog& out, std::string* error) {
         if (error) *error = why;
         return false;
     };
-    if (!j.is_object() || j.value("version", 0) != 1 || !j.contains("extensions") || !j["extensions"].is_array())
+    if (!j.is_object() || !j.contains("version") || j["version"] != 1 || !j.contains("extensions") || !j["extensions"].is_array())
         return fail("o catálogo do servidor não está no formato esperado");
     out = {};
-    out.server = sanitizeText(j.value("server", ""), 60);
-    out.serverKey = j.value("serverKey", "");
+    out.server = sanitizeText(textOf(j, "server"), 60);
+    out.serverKey = textOf(j, "serverKey");
     for (const json& x : j["extensions"]) {
         if (!x.is_object()) continue;
         CatalogEntry e;
-        e.id = x.value("id", "");
-        e.name = sanitizeText(x.value("name", ""), 40);
-        e.version = x.value("version", "");
-        e.description = sanitizeText(x.value("description", ""), 400, true);
-        e.author = sanitizeText(x.value("author", ""), 60);
-        e.file = x.value("file", "");
-        e.size = x.value("size", uint64_t(0));
-        e.sha512 = x.value("sha512", "");
-        e.signerKey = x.value("signerKey", "");
-        e.example = x.value("example", false);
-        const auto text = [&](const char* k, size_t n) {
-            return x.contains(k) && x[k].is_string() ? sanitizeText(x[k].get<std::string>(), n) : std::string();
-        };
+        e.id = textOf(x, "id");
+        e.name = sanitizeText(textOf(x, "name"), 40);
+        e.version = textOf(x, "version");
+        e.description = sanitizeText(textOf(x, "description"), 400, true);
+        e.author = sanitizeText(textOf(x, "author"), 60);
+        e.file = textOf(x, "file");
+        if (x.contains("size") && x["size"].is_number_unsigned()) e.size = x["size"].get<uint64_t>();
+        e.sha512 = textOf(x, "sha512");
+        e.signerKey = textOf(x, "signerKey");
+        e.example = x.contains("example") && x["example"] == true;
+        const auto text = [&](const char* k, size_t n) { return sanitizeText(textOf(x, k), n); };
         e.summary = text("summary", 80);
         e.category = categoryByKey(text("category", 24)) ? text("category", 24) : std::string();
         e.license = text("license", 40);
@@ -321,8 +325,11 @@ bool addToCatalog(const std::string& dir, Bytes mlx, const SigningKey* signWith,
 int removeFromCatalog(const std::string& dir, const std::string& id) {
     int removed = 0;
     std::error_code ec;
-    for (const PublishedPackage& p : publishCatalog(dir, {}, "", "").packages)
-        if (p.entry.id == id) removed += fs::remove(p.path, ec) ? 1 : 0;
+    for (bool again = true; again;) {  // the listing has one version of each extension: until none is left
+        again = false;
+        for (const PublishedPackage& p : publishCatalog(dir, {}, "", "").packages)
+            if (p.entry.id == id && fs::remove(p.path, ec)) ++removed, again = true;
+    }
     return removed;
 }
 

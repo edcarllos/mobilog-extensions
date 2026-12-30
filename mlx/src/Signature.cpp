@@ -126,8 +126,8 @@ SigCheck verifyPackage(const ZipReader& zip) {
         return r;
     }
     Bytes key, sig;
-    if (!j.is_object() || j.value("version", 0) != 1 || !j.contains("key") || !j["key"].is_string() || !j.contains("signature") ||
-        !j["signature"].is_string() || !j.contains("files") || !j["files"].is_array() ||
+    if (!j.is_object() || !j.contains("version") || j["version"] != 1 || !j.contains("key") || !j["key"].is_string() ||
+        !j.contains("signature") || !j["signature"].is_string() || !j.contains("files") || !j["files"].is_array() ||
         !fromBase64(j["key"].get<std::string>(), key) || key.size() != 32 || !fromBase64(j["signature"].get<std::string>(), sig) ||
         sig.size() != 64) {
         r.error = "assinatura ilegível";

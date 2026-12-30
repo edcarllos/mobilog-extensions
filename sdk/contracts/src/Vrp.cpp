@@ -175,6 +175,9 @@ void evaluate(const VrpInstance& inst, VrpSolution& sol) {
     if (!indexed) std::erase_if(sol.routes, [](const auto& r) { return r.empty(); });
     sol.cost = sol.travel = sol.distance = sol.money = sol.tolls = 0;
     sol.feasible = static_cast<int>(sol.routes.size()) <= inst.vehicles;
+    const Penalties p;                   // its default weights
+    constexpr double kLeftOut = 1e6;     // a request nobody serves is worse than any delay
+    sol.violation = kLeftOut * std::max(0, static_cast<int>(sol.routes.size()) - inst.vehicles);
     std::vector<uint8_t> seen(inst.m(), 0);
     for (size_t k = 0; k < sol.routes.size(); ++k) {
         const auto& r = sol.routes[k];
@@ -186,14 +189,17 @@ void evaluate(const VrpInstance& inst, VrpSolution& sol) {
         sol.distance += e.distance;
         sol.money += e.money;
         sol.tolls += e.toll;
-        if (!e.feasible()) sol.feasible = false;
+        if (!e.feasible()) {
+            sol.feasible = false;
+            sol.violation += p.lateness * e.lateness + p.overload * e.overload + p.precedence * e.precedence + p.blocked * e.blocked;
+        }
         for (uint32_t c : r) {
-            if (c == 0 || c > inst.n || seen[c]) sol.feasible = false;
+            if (c == 0 || c > inst.n || seen[c]) sol.feasible = false, sol.violation += kLeftOut;
             else seen[c] = 1;
         }
     }
     for (uint32_t c = 1; c <= inst.n; ++c)
-        if (!seen[c]) sol.feasible = false;
+        if (!seen[c]) sol.feasible = false, sol.violation += kLeftOut;
 }
 
 uint32_t requiredFeatures(const VrpInstance& inst) {

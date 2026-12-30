@@ -161,6 +161,11 @@ Bytes rewriteCode(const uint8_t* p, size_t size, const Rewrite& rw, std::string&
                 leb(body, rw.fn(b.u32()));
                 continue;
             }
+            if (op == 0x23 || op == 0x24) {  // global.get global.set: one past its own would be the fuel
+                if (b.u32() >= rw.fuel) b.failed("o módulo usa uma variável global que não existe");
+                append(body, start, b.p);
+                continue;
+            }
             depth += instruction(b, op, loops);
             append(body, start, b.p);
             if (op == 0x03) rw.snippet(body);  // each loop iteration
